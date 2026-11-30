@@ -224,23 +224,31 @@ class Database
         $orderClause = $this->prepare_order_options($orderOptions, $order, $direction);
         $offsetClause = is_null($offset) ? '' : 'OFFSET :offset';
 
+        // The subquery finds the resources of this page first. Otherwise, all rows skipped by OFFSET are joined as well.
         $query = sprintf(
             "SELECT r.resource_id, r.title, r.tag_line, r.user_id, r.username, r.price, r.currency, r.download_count, r.update_count, r.rating_count, r.review_count, r.rating_avg, r.icon_date, r.resource_date, r.last_update, rv.version_string, rv.download_url, ru.message, rc.resource_category_id, rc.category_title, rc.category_description
-            FROM xf_resource r
+            FROM (
+                    SELECT r.resource_id
+                    FROM xf_resource r
+                    WHERE r.resource_state = 'visible'
+                          %s
+                    %s
+                    LIMIT :limit
+                    %s
+                ) page
+                INNER JOIN xf_resource r
+                    ON page.resource_id = r.resource_id
                 INNER JOIN xf_resource_version rv 
                     ON r.current_version_id = rv.resource_version_id 
                 INNER JOIN xf_resource_update ru
                     ON r.description_update_id = ru.resource_update_id
                 INNER JOIN xf_resource_category rc
                     ON r.resource_category_id = rc.resource_category_id
-            WHERE r.resource_state = 'visible' 
-                  %s
-            %s
-            LIMIT :limit 
             %s",
             $additional_where_clauses,
             $orderClause,
-            $offsetClause
+            $offsetClause,
+            $orderClause
         );
 
         $stmt = $this->conn->prepare($query);
