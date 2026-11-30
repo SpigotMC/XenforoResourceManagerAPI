@@ -9,6 +9,9 @@ use XFRM\Object\Error as Error;
  */
 class RequestUtil
 {
+    const DEFAULT_LIMIT = 10;
+    const MAX_LIMIT = 100;
+
     public static function requestPreflight()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -79,6 +82,17 @@ class RequestUtil
         }
 
         return 1;
+    }
+
+    public static function limit()
+    {
+        $value = $_GET['limit'] ?? null;
+
+        if (!is_null($value) && is_numeric($value) && $value >= 1) {
+            return (int)min($value, self::MAX_LIMIT);
+        }
+
+        return self::DEFAULT_LIMIT;
     }
 
     public static function category()

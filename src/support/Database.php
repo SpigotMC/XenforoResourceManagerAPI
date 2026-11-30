@@ -41,13 +41,13 @@ class Database
         );
     }
 
-    public function listResources($category, $page, $order = null, $direction = null)
+    public function listResources($category, $page, $limit, $order = null, $direction = null)
     {
-        $page = $page == 1 ? 0 : 10 * ($page - 1);
+        $offset = $limit * ($page - 1);
 
         if (!is_null($this->conn)) {
             $categoryClause = is_null($category) ? '' : 'AND r.resource_category_id = :resource_category_id';
-            $resStmt = $this->_resource($categoryClause, 10, $page, $order, $direction);
+            $resStmt = $this->_resource($categoryClause, $limit, $offset, $order, $direction);
 
             if (!empty($categoryClause)) {
                 $resStmt->bindParam(':resource_category_id', $category);
@@ -88,13 +88,13 @@ class Database
         return NULL;
     }
 
-    public function getResourcesByUser($user_id, $page)
+    public function getResourcesByUser($user_id, $page, $limit)
     {
-        $page = $page == 1 ? 0 : 10 * ($page - 1);
+        $offset = $limit * ($page - 1);
 
         if (!is_null($this->conn)) {
             $userClause = 'AND r.user_id = :user_id';
-            $resStmt = $this->_resource($userClause, 10, $page);
+            $resStmt = $this->_resource($userClause, $limit, $offset);
             $resStmt->bindParam(':user_id', $user_id);
 
             if ($resStmt->execute()) {
@@ -140,12 +140,12 @@ class Database
         return NULL;
     }
 
-    public function getResourceUpdates($resource_id, $page, $order = null, $direction = null)
+    public function getResourceUpdates($resource_id, $page, $limit, $order = null, $direction = null)
     {
-        $page = $page == 1 ? 0 : 10 * ($page - 1);
+        $offset = $limit * ($page - 1);
 
         if (!is_null($this->conn)) {
-            $updatesStmt = $this->_resource_update('AND r.resource_id = :resource_id', 10, $page, $order, $direction);
+            $updatesStmt = $this->_resource_update('AND r.resource_id = :resource_id', $limit, $offset, $order, $direction);
             $updatesStmt->bindParam(':resource_id', $resource_id);
 
             if ($updatesStmt->execute()) {
