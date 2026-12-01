@@ -288,13 +288,17 @@ class Database
         $offsetClause = is_null($offset) ? '' : 'OFFSET :offset';
 
         $query = sprintf(
-            "SELECT r.resource_update_id, r.resource_id, rv.resource_version_id, rv.version_string, rv.download_count, r.post_date, r.title, r.message
+            "SELECT r.resource_update_id, r.resource_id, r.post_date, r.title, r.message,
+                   rv.resource_version_id, rv.version_string, rv.download_count
             FROM xf_resource_update r
                 INNER JOIN xf_resource_version rv ON r.resource_update_id = rv.resource_update_id
-            WHERE r.message_state = 'visible' AND rv.version_state = 'visible' 
+                INNER JOIN xf_resource res ON r.resource_id = res.resource_id
+            WHERE r.message_state = 'visible'
+                AND rv.version_state = 'visible'
+                AND res.resource_state = 'visible'
                 %s
             %s
-            LIMIT :limit 
+            LIMIT :limit
             %s",
             $additional_where_clauses,
             $orderClause,
