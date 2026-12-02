@@ -54,15 +54,7 @@ class Database
             }
 
             if ($resStmt->execute()) {
-                $resources = $resStmt->fetchAll();
-
-                for ($i = 0; $i < count($resources); $i++) {
-                    $resource = $resources[$i];
-                    $resource['fields'] = $this->_resource_fields($resource['resource_id']);
-                    $resources[$i] = $resource;
-                }
-
-                return $resources;
+                return $this->_add_resource_fields($resStmt->fetchAll());
             }
         }
 
@@ -79,8 +71,7 @@ class Database
             if ($resStmt->execute()) {
                 $resource = $resStmt->fetch();
                 if (!is_null($resource) && $resource !== false) {
-                    $resource['fields'] = $this->_resource_fields($resource['resource_id']);
-                    return $resource;
+                    return $this->_add_resource_fields([$resource])[0];
                 }
             }
         }
@@ -98,15 +89,7 @@ class Database
             $resStmt->bindParam(':user_id', $user_id);
 
             if ($resStmt->execute()) {
-                $resources = $resStmt->fetchAll();
-
-                for ($i = 0; $i < count($resources); $i++) {
-                    $resource = $resources[$i];
-                    $resource['fields'] = $this->_resource_fields($resource['resource_id']);
-                    $resources[$i] = $resource;
-                }
-
-                return $resources;
+                return $this->_add_resource_fields($resStmt->fetchAll());
             }
         }
 
@@ -255,28 +238,38 @@ class Database
         return $stmt;
     }
 
-    private function _resource_fields($resource_id)
+    /**
+     * Adds the custom fields to all given resources. Uses one query for all resources instead of one per resource.
+     */
+    private function _add_resource_fields($resources)
     {
-        if (!is_null($this->conn)) {
-            $fieldsStmt = $this->conn->prepare(
-                "SELECT rfv.field_id, rfv.field_value as actual_field_value, rf.field_choices as possible_field_values
-                FROM xf_resource_field_value rfv
-                    INNER JOIN xf_resource_field rf
-                        ON rf.field_id = rfv.field_id
-                WHERE rfv.resource_id = :resource_id"
-            );
+        if (empty($resources)) {
+            return $resources;
+        }
 
-            $fieldsStmt->bindParam(':resource_id', $resource_id);
+        $resourceIds = array_column($resources, 'resource_id');
+        $placeholders = implode(', ', array_fill(0, count($resourceIds), '?'));
 
-            if ($fieldsStmt->execute()) {
-                $fields = $fieldsStmt->fetchAll();
-                if (!is_null($fields) && $fields !== false) {
-                    return $fields;
-                }
+        $fieldsStmt = $this->conn->prepare(
+            "SELECT rfv.resource_id, rfv.field_id, rfv.field_value as actual_field_value
+            FROM xf_resource_field_value rfv
+                INNER JOIN xf_resource_field rf
+                    ON rf.field_id = rfv.field_id
+            WHERE rfv.resource_id IN ($placeholders)"
+        );
+
+        $fieldsByResourceId = [];
+        if ($fieldsStmt->execute($resourceIds)) {
+            foreach ($fieldsStmt->fetchAll() as $field) {
+                $fieldsByResourceId[$field['resource_id']][] = $field;
             }
         }
 
-        return NULL;
+        foreach ($resources as $index => $resource) {
+            $resources[$index]['fields'] = $fieldsByResourceId[$resource['resource_id']] ?? [];
+        }
+
+        return $resources;
     }
 
     private function _resource_update($additional_where_clauses, $limit = 1, $offset = null, $order = null, $direction = null)
