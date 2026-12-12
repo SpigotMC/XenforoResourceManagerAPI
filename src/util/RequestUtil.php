@@ -10,7 +10,7 @@ use XFRM\Object\Error as Error;
 class RequestUtil
 {
     const DEFAULT_LIMIT = 10;
-    const MAX_LIMIT = 100;
+    const MAX_LIMIT = 20;
 
     public static function requestPreflight()
     {
