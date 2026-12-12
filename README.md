@@ -432,7 +432,8 @@ Unlike `getResourceUpdates`, this action returns every visible version of a reso
 | name 	| type 	| required 	| default 	| description                                                                 	|
 |------	|------	|----------	|---------	|-----------------------------------------------------------------------------	|
 | id  	| int  	| yes       | none    	| The id of the resource for which to retrieve versions                         |
-| page 	| int  	| no       	| 1       	| The page number to retrieve. Items are paginated at 10 results per page.    	 |
+| page 	| int  	| no       	| 1       	| The page number to retrieve. See `limit` for the number of results per page.    	 |
+| limit 	| int  	| no       	| 10       	| The number of results per page, at most 20. Higher values are treated as 20. 	|
 | order 	     | string 	 | no       	| id       	  | Field to order the results by.                                                |
 | direction 	 | string 	 | no       	| ASC       	 | Direction to order the results by.                                            |
 ##### Request: https://api.spigotmc.org/simple/0.2/index.php?action=getResourceVersions&id=2&page=1

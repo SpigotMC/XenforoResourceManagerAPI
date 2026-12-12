@@ -172,12 +172,12 @@ class Database
         return NULL;
     }
 
-    public function getResourceVersions($resource_id, $page, $order = null, $direction = null)
+    public function getResourceVersions($resource_id, $page, $limit, $order = null, $direction = null)
     {
-        $page = $page == 1 ? 0 : 10 * ($page - 1);
+        $offset = $limit * ($page - 1);
 
         if (!is_null($this->conn)) {
-            $versionsStmt = $this->_resource_version('AND rv.resource_id = :resource_id', 10, $page, $order, $direction);
+            $versionsStmt = $this->_resource_version('AND rv.resource_id = :resource_id', $limit, $offset, $order, $direction);
             $versionsStmt->bindParam(':resource_id', $resource_id);
 
             if ($versionsStmt->execute()) {

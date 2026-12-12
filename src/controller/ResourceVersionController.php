@@ -30,7 +30,7 @@ class ResourceVersionController
         $out = [];
 
         if (Req::checkIdParam()) {
-            $versions = $this->database->getResourceVersions($_GET['id'], Req::page(), Req::order(), Req::direction());
+            $versions = $this->database->getResourceVersions($_GET['id'], Req::page(), Req::limit(), Req::order(), Req::direction());
             if (is_null($versions)) return NULL;
 
             foreach ($versions as $version) {

@@ -230,6 +230,15 @@ paths:
         required: false
         schema:
           type: integer
+      - name: limit
+        description: The number of results per page. Higher values than the maximum are treated as the maximum.
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
       - name: order
         description: Field to order the results by
         in: query
@@ -439,6 +448,14 @@ components:
           type: string
     ResourceVersion:
       type: object
+      required:
+        - id
+        - resource_id
+        - update_id
+        - version
+        - download_count
+        - release_date
+        - external_download_url
       properties:
         id:
           type: integer
