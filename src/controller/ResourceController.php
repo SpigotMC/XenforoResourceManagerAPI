@@ -17,7 +17,7 @@ class ResourceController
     {
         $out = [];
 
-        $resources = $this->database->listResources(Req::category(), Req::page(), Req::order(), Req::direction());
+        $resources = $this->database->listResources(Req::category(), Req::page(), Req::limit(), Req::order(), Req::direction());
 
         if (is_null($resources)) {
             return NULL;
@@ -48,7 +48,7 @@ class ResourceController
         $out = [];
 
         if (Req::checkIdParam()) {
-            $resources = $this->database->getResourcesByUser(Req::id(), Req::page());
+            $resources = $this->database->getResourcesByUser(Req::id(), Req::page(), Req::limit());
 
             if (is_null($resources)) {
                 return NULL;

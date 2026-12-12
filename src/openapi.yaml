@@ -20,6 +20,15 @@ paths:
         required: false
         schema:
           type: integer
+      - name: limit
+        description: The number of results per page. Higher values than the maximum are treated as the maximum.
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
       - name: order
         description: Field to order the results by
         in: query
@@ -45,7 +54,7 @@ paths:
       summary: Obtain a list of all resources
       responses:
         '200':
-          description: An object with pagination info and a resources array containing the collected resource information
+          description: An array containing the collected resource information
           content:
             application/json:
               schema:
@@ -83,12 +92,21 @@ paths:
         in: query
         schema:
           type: integer
+      - name: limit
+        description: The number of results per page. Higher values than the maximum are treated as the maximum.
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
     get:
       operationId: getResourcesByAuthor
       summary: Obtain a list of all resources by a specific author/user
       responses:
         '200':
-          description: An object with pagination info and a resources array containing the collected resource information
+          description: An array containing the collected resource information
           content:
             application/json:
               schema:
@@ -140,6 +158,15 @@ paths:
         required: false
         schema:
           type: integer
+      - name: limit
+        description: The number of results per page. Higher values than the maximum are treated as the maximum.
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
       - name: order
         description: Field to order the results by
         in: query
@@ -164,7 +191,7 @@ paths:
       summary: Obtain all the updates to a resource
       responses:
         '200':
-          description: An object with pagination info and an updates array containing the collected update information
+          description: An array containing the collected update information
           content:
             application/json:
               schema:
@@ -274,6 +301,24 @@ components:
   schemas:
     Resource:
       type: object
+      required:
+        - id
+        - title
+        - tag
+        - current_version
+        - category
+        - native_minecraft_version
+        - supported_minecraft_versions
+        - icon_link
+        - author
+        - premium
+        - stats
+        - first_release
+        - last_update
+        - external_download_url
+        - description
+        - source_code_url
+        - donate_url
       properties:
         id:
           type: integer
@@ -298,6 +343,9 @@ components:
           format: uri
         author:
           type: object
+          required:
+            - id
+            - username
           properties:
             id:
               type: integer
@@ -305,6 +353,9 @@ components:
               type: string
         premium:
           type: object
+          required:
+            - price
+            - currency
           properties:
             price:
               type: string
@@ -312,6 +363,11 @@ components:
               type: string
         stats:
           type: object
+          required:
+            - downloads
+            - updates
+            - reviews
+            - rating
           properties:
             downloads:
               type: integer
@@ -319,6 +375,9 @@ components:
               type: integer
             reviews:
               type: object
+              required:
+                - unique
+                - total
               properties:
                 unique:
                   type: integer
@@ -342,13 +401,24 @@ components:
         source_code_url:
           type: string
           format: uri
+          nullable: true
           default: ""
         donate_url:
           type: string
           format: uri
+          nullable: true
           default: ""
     ResourceUpdate:
       type: object
+      required:
+        - id
+        - resource_id
+        - version_id
+        - resource_version
+        - download_count
+        - post_date
+        - title
+        - message
       properties:
         id:
           type: integer
@@ -390,6 +460,10 @@ components:
           default: ""
     ResourceCategory:
       type: object
+      required:
+        - id
+        - title
+        - description
       properties:
         id:
           type: integer
@@ -399,6 +473,13 @@ components:
           type: string
     Author:
       type: object
+      required:
+        - id
+        - username
+        - resource_count
+        - identities
+        - avatar
+        - last_activity
       properties:
         id:
           type: integer
@@ -408,7 +489,6 @@ components:
           type: integer
         identities:
           type: object
-          required: []
           properties:
             github:
               type: string
